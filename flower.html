@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blooming Flower Animation</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #1b2b3a, #0b1320);
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    canvas { display: block; }
+    .hint {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #cfe8ff;
+      opacity: 0.75;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="hint">Blooming flower • click to reseed</div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W, H, t = 0, seed = Math.random() * 1000;
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      W = window.innerWidth;
+      H = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function rand(a, b) {
+      const x = Math.sin(seed++) * 10000;
+      return a + (x - Math.floor(x)) * (b - a);
+    }
+
+    const flower = {
+      petals: Math.floor(rand(8, 14)),
+      radius: rand(60, 110),
+      hue: rand(300, 360),
+      sway: rand(0.4, 0.8)
+    };
+
+    function drawPetal(angle, open) {
+      const r = flower.radius * open;
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(r * 0.6, -r * 0.3, r, 0);
+      ctx.quadraticCurveTo(r * 0.6, r * 0.3, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      t += 0.01;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(W / 2 / devicePixelRatio, H / 2 / devicePixelRatio);
+
+      const sway = Math.sin(t * flower.sway) * 0.1;
+      ctx.rotate(sway);
+
+      const open = Math.min(1, t / 3);
+      for (let i = 0; i < flower.petals; i++) {
+        const a = (Math.PI * 2 / flower.petals) * i;
+        ctx.fillStyle = `hsl(${flower.hue + i * 6}, 80%, 65%)`;
+        drawPetal(a, open);
+      }
+
+      // center
+      ctx.beginPath();
+      ctx.fillStyle = 'hsl(48, 90%, 55%)';
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // stem
+      ctx.rotate(-sway);
+      ctx.strokeStyle = 'hsl(120, 60%, 35%)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 16);
+      ctx.bezierCurveTo(20, 120, -10, 220, 0, 320);
+      ctx.stroke();
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    window.addEventListener('click', () => {
+      seed = Math.random() * 1000;
+      t = 0;
+      flower.petals = Math.floor(rand(8, 14));
+      flower.radius = rand(60, 110);
+      flower.hue = rand(300, 360);
+      flower.sway = rand(0.4, 0.8);
+    });
+  </script>
+</body>
+</html>
